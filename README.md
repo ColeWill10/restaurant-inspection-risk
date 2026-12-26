@@ -22,10 +22,21 @@ Test period: 1,665 routine inspections from September to October 2014, 263 of th
 ## How it works
 
 1. **Data:** 18,781 routine inspections at 9,729 businesses (September 2011 to October 2014), from the files the city released with its model.
-2. **Features:** past violations, time since the last visit, business age, alcohol and tobacco licenses, recent temperature, nearby burglaries, and nearby sanitation and garbage complaints. All of them are known before the visit.
+2. **Features:** past violations, time since the last visit, business age, alcohol and tobacco licenses, recent temperature, nearby burglaries, nearby sanitation and garbage complaints, and which of six inspector groups is assigned. All of them are known before the visit.
 3. **Split by time:** train on 17,116 inspections through April 2014, test on September–October 2014. Nothing is shuffled, so the model never sees the future.
 4. **Model choice:** logistic regression, chosen over gradient boosting with time-series cross-validation on the training data (AUC 0.732 vs. 0.727). It's also easier to explain.
 5. **Replay:** keep the same number of inspections per day, reorder them by predicted risk, and measure how much sooner critical violations are found.
+
+## Limits
+
+- **The data is from 2011–2014 on purpose.** It's the version the city released with its own model, so there is a real result to check against. The city changed its inspection rules in July 2018, so this shows the method works, not which restaurants are risky today.
+- **The replay is a simplification.** It puts every inspection in one line, as if any group could do more visits early on. Real inspectors have fixed workloads, so the gain in practice would likely be smaller.
+- **The inspector effect is a known issue.** [Kannan, Shapiro and Bilgic (2019)](https://arxiv.org/abs/1910.04906) also found the inspector groups were the most influential inputs in the city's model. [Singh et al. (2022)](https://arxiv.org/abs/2108.05523) showed it can mean slower detection in some parts of the city.
+
+## How to run it
+
+1. In Databricks, add this repo as a Git folder.
+2. Run `notebooks/01_load_data`, then `notebooks/02_train_model`, on serverless compute.
 
 ## Files
 
@@ -38,7 +49,8 @@ Tools: Python, pandas, scikit-learn, Databricks, GitHub.
 
 ## Next
 
-- [ ] Retrain on current Chicago data (July 2018 to today, after the city changed its inspection rules)
+- [ ] Rank visits within each inspector group's own list, for a more realistic test
+- [ ] Retrain on current Chicago data (July 2018 to today), which doesn't include the inspector
 - [ ] Move the cleaning steps into dbt with tests
 - [ ] Tableau dashboard with a weekly "inspect these first" list
 - [ ] Check results by area of the city, and write an A/B test plan
