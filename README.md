@@ -17,7 +17,7 @@ Test period: 1,665 routine inspections from September to October 2014, 263 of th
 
 - **The rebuild matches the city's own result.** Chicago's pilot reported 69% versus 55%, and violations found about 7.5 days sooner.
 - **The simple rule doesn't help.** Going back to places with a past critical violation does no better than the city's order.
-- **Most of the gain comes from who inspects, not which restaurant it is.** Inspector groups record critical violations at rates from about 3% to 41%, so the model partly learns to send the stricter inspectors first. A city would need to know that before relying on it.
+- **Most of the gain comes from who inspects, not which restaurant it is.** Inspector groups record critical violations at rates from about 3% to 41%, so the model partly learns to send the stricter inspectors first. The city's own report also calls the inspector the model's largest influence, and says its daily version leaves the inspector out. That makes the 57% row closer to what a city would get day to day.
 
 ## How it works
 
@@ -31,19 +31,20 @@ Test period: 1,665 routine inspections from September to October 2014, 263 of th
 
 - **The data is from 2011–2014 on purpose.** It's the version the city released with its own model, so there is a real result to check against. The city changed its inspection rules in July 2018, so this shows the method works, not which restaurants are risky today.
 - **The replay is a simplification.** It puts every inspection in one line, as if any group could do more visits early on. Real inspectors have fixed workloads, so the gain in practice would likely be smaller.
-- **The inspector effect is a known issue.** [Kannan, Shapiro and Bilgic (2019)](https://arxiv.org/abs/1910.04906) also found the inspector groups were the most influential inputs in the city's model. [Singh et al. (2022)](https://arxiv.org/abs/2108.05523) showed it can mean slower detection in some parts of the city.
+- **The inspector groups aren't neutral.** The city built the six groups from each inspector's effect in an early version of its model, so they already carry some information about how strict each inspector is.
+- **The inspector effect is a known issue.** The [city's report](https://github.com/Chicago/food-inspections-evaluation/blob/master/REPORTS/forecasting-restaurants-with-critical-violations-in-Chicago.pdf) and [Kannan, Shapiro and Bilgic (2019)](https://arxiv.org/abs/1910.04906) both found that the inspector was the biggest influence in the model. [Singh et al. (2022)](https://arxiv.org/abs/2108.05523) showed it can mean slower detection in some parts of the city.
 
 ## How to run it
 
 1. In Databricks, add this repo as a Git folder.
-2. Run `notebooks/01_load_data`, then `notebooks/02_train_model`, on serverless compute.
+2. Run [`01_load_data`](notebooks/01_load_data.ipynb), then [`02_train_model`](notebooks/02_train_model.ipynb), on serverless compute.
 
 ## Files
 
-- `notebooks/01_load_data`: loads the modeling table into Databricks as `workspace.restaurant_inspections.inspections_2011_2014`
-- `notebooks/02_train_model`: picks the model, runs the replay, and saves `model_results` and `test_risk_scores`
-- `data/chicago_inspections_2011_2014.csv`: the modeling table
-- `data/build_dataset.py`: how the modeling table was built from the city's files
+- [`notebooks/01_load_data`](notebooks/01_load_data.ipynb): loads the modeling table into Databricks as `workspace.restaurant_inspections.inspections_2011_2014`
+- [`notebooks/02_train_model`](notebooks/02_train_model.ipynb): picks the model, runs the replay, and saves `model_results` and `test_risk_scores`
+- [`data/chicago_inspections_2011_2014.csv`](data/chicago_inspections_2011_2014.csv): the modeling table
+- [`data/build_dataset.py`](data/build_dataset.py): how the modeling table was built from the city's files
 
 Tools: Python, pandas, scikit-learn, Databricks, GitHub.
 
@@ -57,4 +58,4 @@ Tools: Python, pandas, scikit-learn, Databricks, GitHub.
 
 ## Credit
 
-Data and original model: [City of Chicago, food-inspections-evaluation](https://github.com/Chicago/food-inspections-evaluation), copyright 2014 City of Chicago, used under its MIT-style license. Built with help from Claude Code.
+Data and original model: [City of Chicago, food-inspections-evaluation](https://github.com/Chicago/food-inspections-evaluation), copyright 2014 City of Chicago, used under [its license](data/LICENSE-City-of-Chicago.md). Built with help from Claude Code.
